@@ -1,0 +1,555 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>심해 자원 — 바다 밑바닥의 보물</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --abyss:#050c14;
+    --deep-blue:#0e2439;
+    --mid-teal:#153b40;
+    --ore:#c08552;
+    --vent:#e8793c;
+    --cyan:#6fe7dd;
+    --foam:#e9edf1;
+    --slate:#8fa9b5;
+    --grid:rgba(143,169,181,0.14);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--abyss);
+    color:var(--foam);
+    font-family:'Source Serif 4', serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.04em;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px;height:1px;
+    background:var(--cyan);
+    display:inline-block;
+  }
+  a{color:var(--cyan);}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(5,12,20,0.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--grid);
+  }
+  nav .wrap{
+    display:flex;align-items:center;justify-content:space-between;
+    height:64px;
+  }
+  .brand{
+    font-family:'Fraunces', serif;
+    font-weight:700;font-size:19px;
+    color:var(--foam);
+    display:flex;align-items:baseline;gap:8px;
+  }
+  .brand span{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:400;font-size:11px;color:var(--slate);
+  }
+  nav .links{display:flex;gap:28px;}
+  nav .links a{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;color:var(--slate);text-decoration:none;
+    letter-spacing:0.03em;
+    transition:color .2s;
+  }
+  nav .links a:hover{color:var(--cyan);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:72px 0 40px;
+    background:
+      radial-gradient(ellipse 900px 500px at 20% -10%, rgba(27,75,79,0.55), transparent 60%),
+      linear-gradient(180deg, var(--abyss) 0%, #071726 55%, #050c14 100%);
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;grid-template-columns: 1.05fr 0.95fr;gap:56px;align-items:start;
+  }
+  .hero h1{
+    font-size:clamp(34px,4.2vw,52px);
+    line-height:1.12;
+    color:var(--foam);
+  }
+  .hero h1 em{
+    font-style:italic;color:var(--ore);
+  }
+  .hero p.lead{
+    margin-top:20px;max-width:46ch;
+    color:var(--slate);font-size:17px;
+  }
+  .hero-stats{
+    display:flex;gap:32px;margin-top:36px;flex-wrap:wrap;
+  }
+  .hero-stats div{border-left:1px solid var(--grid);padding-left:14px;}
+  .hero-stats .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:24px;color:var(--cyan);display:block;
+  }
+  .hero-stats .lbl{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;color:var(--slate);letter-spacing:.03em;
+  }
+
+  /* ---------- DEPTH GAUGE ---------- */
+  .gauge-panel{
+    position:relative;
+    background:linear-gradient(180deg,#0a1a2a,#050c14 85%);
+    border:1px solid var(--grid);
+    border-radius:4px;
+    padding:22px 20px 26px;
+  }
+  .gauge-title{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:14px;
+    font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--slate);
+    letter-spacing:.06em;
+  }
+  .gauge{
+    position:relative;
+    height:460px;
+    border-left:1px solid var(--grid);
+  }
+  .gauge-zone{
+    position:absolute;left:0;right:0;
+    display:flex;align-items:flex-start;
+    padding-left:14px;
+  }
+  .gauge-zone .zline{
+    position:absolute;left:-1px;top:0;width:6px;height:1px;background:var(--grid);
+  }
+  .gauge-zone .ztext{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;color:var(--slate);
+    line-height:1.4;
+  }
+  .gauge-zone .ztext b{color:#b7c7cf;font-weight:500;}
+  .deposit{
+    position:absolute;right:8px;
+    display:flex;align-items:center;gap:8px;
+    transform:translateY(-50%);
+  }
+  .deposit .dot{
+    width:9px;height:9px;border-radius:50%;
+    box-shadow:0 0 0 4px rgba(255,255,255,0.04);
+    flex-shrink:0;
+  }
+  .deposit .dlabel{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;text-align:right;
+  }
+  .deposit .dlabel small{display:block;color:var(--slate);font-size:9.5px;margin-top:1px;}
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{padding:96px 0;}
+  .sec-head{max-width:640px;margin-bottom:56px;}
+  .sec-head h2{font-size:clamp(26px,3vw,36px);margin-top:14px;color:var(--foam);}
+  .sec-head p{color:var(--slate);margin-top:14px;font-size:16px;}
+
+  /* ---------- RESOURCE CARDS ---------- */
+  .res-section{background:linear-gradient(180deg,#050c14,#081826 40%,#050c14);}
+  .res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--grid);border:1px solid var(--grid);}
+  .res-card{
+    background:var(--abyss);
+    padding:32px 28px 30px;
+    position:relative;
+  }
+  .res-card .depth-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;color:var(--abyss);
+    background:var(--accent,var(--cyan));
+    display:inline-block;padding:3px 9px;border-radius:2px;
+    letter-spacing:.03em;
+  }
+  .res-card h3{font-size:22px;margin-top:16px;color:var(--foam);}
+  .res-card .where{
+    font-family:'IBM Plex Mono', monospace;font-size:11.5px;
+    color:var(--accent,var(--cyan));margin-top:8px;letter-spacing:.02em;
+  }
+  .res-card p{color:var(--slate);font-size:14.5px;margin-top:14px;}
+  .metals{
+    margin-top:18px;display:flex;flex-wrap:wrap;gap:6px;
+  }
+  .metals span{
+    font-family:'IBM Plex Mono', monospace;font-size:10.5px;
+    border:1px solid var(--grid);color:#b7c7cf;
+    padding:3px 8px;border-radius:20px;
+  }
+
+  /* ---------- MAP SECTIONS ---------- */
+  .map-section{background:#040a10;border-top:1px solid var(--grid);}
+  .map-shell{
+    background:radial-gradient(ellipse 1000px 500px at 50% 20%, rgba(27,75,79,0.35), transparent 65%), #071522;
+    border:1px solid var(--grid);border-radius:6px;
+    padding:28px 24px 20px;
+    position:relative;
+  }
+  .map-svg{width:100%;height:auto;display:block;}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:22px;margin-top:22px;
+    padding-top:20px;border-top:1px solid var(--grid);
+  }
+  .legend-item{display:flex;align-items:center;gap:9px;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--slate);}
+  .legend-item .sw{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .tooltip{
+    position:absolute;pointer-events:none;
+    background:#0e2439;border:1px solid var(--grid);border-radius:4px;
+    padding:10px 13px;font-family:'IBM Plex Mono', monospace;font-size:11.5px;
+    color:var(--foam);max-width:240px;line-height:1.5;
+    opacity:0;transition:opacity .15s;transform:translate(-50%,-115%);
+    z-index:20;
+  }
+  .tooltip .tt-title{color:var(--cyan);font-size:12.5px;margin-bottom:4px;display:block;font-weight:600;}
+  .pin{cursor:pointer;}
+  .pin circle.core{transition:r .15s;}
+  .pin:hover circle.core{r:7;}
+
+  /* ---------- STATUS / FOOTER ---------- */
+  .status-section{border-top:1px solid var(--grid);}
+  .status-section .wrap{
+    display:grid;grid-template-columns:1fr 1fr;gap:60px;
+  }
+  .status-block .eyebrow{margin-bottom:16px;}
+  .status-block p{color:var(--slate);font-size:15.5px;}
+  .status-block p + p{margin-top:12px;}
+  .status-block b{color:var(--foam);font-weight:600;}
+
+  footer{
+    border-top:1px solid var(--grid);
+    padding:36px 0 44px;
+  }
+  footer .wrap{
+    display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;
+  }
+  footer .sources{font-family:'IBM Plex Mono', monospace;font-size:11px;color:#5f7683;line-height:1.8;max-width:560px;}
+
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;}
+    .res-grid{grid-template-columns:1fr;}
+    .status-section .wrap{grid-template-columns:1fr;gap:32px;}
+    .gauge{height:400px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">해저.자원<span>DEEP-SEA MINERALS</span></div>
+    <div class="links">
+      <a href="#hero">심해 자원이란?</a>
+      <a href="#resources">주요 광물</a>
+      <a href="#map1">광물 분포</a>
+      <a href="#map2">국가별 현황</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">미래를 위한 새로운 자원</div>
+      <h1>바다 깊은 곳의 숨겨진 보물,<br><em>심해 자원</em></h1>
+      <p class="lead">심해 자원이란 수심 2,000미터가 넘는 아주 깊은 바다 밑바닥에 쌓여 있는 광물들을 말합니다. 육지의 자원이 점점 줄어드는 가운데, 전기차와 첨단 산업에 꼭 필요한 금속이 가득해 미래를 이끌어갈 중요한 자원으로 주목받고 있습니다.</p>
+      <div class="hero-stats">
+        <div><span class="num">2,000m+</span><span class="lbl">주요 형성 수심</span></div>
+        <div><span class="num">무한한</span><span class="lbl">잠재적 매장량</span></div>
+        <div><span class="num">3가지</span><span class="lbl">대표적인 심해 광물</span></div>
+      </div>
+    </div>
+
+    <div class="gauge-panel" id="gauge">
+      <div class="gauge-title"><span>바다 깊이와 주요 광물</span><span>0 – 6,000 M</span></div>
+      <div class="gauge" id="gaugeEl"></div>
+    </div>
+  </div>
+</header>
+
+<section class="res-section" id="resources">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">주요 광물 3가지</div>
+      <h2>생김새도, 있는 곳도 다른 세 가지 보물</h2>
+      <p>바다 밑바닥이라고 해서 다 똑같은 광물이 있는 것은 아닙니다. 바다 밑 산등성이, 평평한 바다 밑바닥 등 지형과 깊이에 따라 서로 다른 특징을 가진 광물들이 모여 있습니다.</p>
+    </div>
+  </div>
+  <div class="wrap" style="padding:0;max-width:1120px;">
+    <div class="res-grid">
+
+      <div class="res-card" style="--accent:#e8793c">
+        <span class="depth-tag" style="background:#e8793c">주로 바다 밑 산맥</span>
+        <h3>코발트각</h3>
+        <div class="where">해산(바다 밑 산)의 겉면</div>
+        <p>바다 밑에 있는 산의 겉표면에 얇은 껍질처럼 다닥다닥 붙어 있는 광물입니다. 이름처럼 스마트폰과 배터리에 들어가는 '코발트'가 육지보다 훨씬 많이 들어 있습니다.</p>
+        <div class="metals"><span>코발트</span><span>니켈</span><span>백금</span></div>
+      </div>
+
+      <div class="res-card" style="--accent:#e0574a">
+        <span class="depth-tag" style="background:#e0574a">주로 화산 활동 지역</span>
+        <h3>해저열수광상</h3>
+        <div class="where">뜨거운 물이 솟는 바다 밑 굴뚝</div>
+        <p>땅속 마그마로 데워진 뜨거운 바닷물이 솟아오르면서 주변의 금속들과 뭉쳐져 만들어진 굴뚝 모양의 덩어리입니다. 금, 은, 구리 같은 귀한 금속들이 많이 포함되어 있습니다.</p>
+        <div class="metals"><span>구리</span><span>아연</span><span>금</span><span>은</span></div>
+      </div>
+
+      <div class="res-card" style="--accent:#c08552">
+        <span class="depth-tag" style="background:#c08552">주로 깊은 바다 평야</span>
+        <h3>망간단괴</h3>
+        <div class="where">넓고 평평한 심해 평원</div>
+        <p>검은색 감자처럼 생긴 둥근 돌덩어리들이 넓은 바다 밑바닥에 수없이 깔려 있습니다. 전기차 배터리에 꼭 필요한 망간과 니켈이 풍부해 세계적으로 가장 큰 관심을 받고 있습니다.</p>
+        <div class="metals"><span>망간</span><span>니켈</span><span>구리</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="map-section" id="map1">
+  <div class="wrap" style="padding-top:96px;padding-bottom:48px;">
+    <div class="sec-head">
+      <div class="eyebrow">지역별 광물 분포</div>
+      <h2>광물들은 세계 어디에 있을까?</h2>
+      <p>심해 광물은 전 세계 바다에 넓게 퍼져 있습니다. 특히 태평양 넓은 바다에는 망간단괴가, 대서양과 인도양의 바다 밑 산맥에는 해저열수광상이 많이 발견됩니다. 지도 위의 점을 올려보세요.</p>
+    </div>
+
+    <div class="map-shell">
+      <svg id="svg-map1" class="map-svg" viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="tooltip" id="tooltip-map1"></div>
+      <div class="legend" id="legend-map1"></div>
+    </div>
+  </div>
+</section>
+
+<section class="map-section" id="map2" style="background:#050c14; border-top:none;">
+  <div class="wrap" style="padding-top:48px;padding-bottom:96px;">
+    <div class="sec-head">
+      <div class="eyebrow">세계 국가들의 움직임</div>
+      <h2>누가 먼저 바다로 향하고 있을까?</h2>
+      <p>육지 자원이 부족해지면서 세계 여러 나라가 심해로 눈을 돌리고 있습니다. 규칙을 지키며 조심스럽게 탐사하는 나라부터, 독자적으로 빠르게 채굴을 준비하는 나라까지 세계의 움직임은 다양합니다.</p>
+    </div>
+
+    <div class="map-shell" style="background:#071522;">
+      <svg id="svg-map2" class="map-svg" viewBox="0 0 1000 460" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="tooltip" id="tooltip-map2"></div>
+      <div class="legend" id="legend-map2"></div>
+    </div>
+  </div>
+</section>
+
+<section class="status-section" id="status">
+  <div class="wrap">
+    <div class="status-block">
+      <div class="eyebrow">미래 핵심 산업의 열쇠</div>
+      <p><b>스마트폰부터 전기차까지</b><br>우리가 매일 쓰는 스마트폰, 그리고 앞으로 도로를 가득 채울 전기차를 만들려면 엄청난 양의 금속이 필요합니다.</p>
+      <p>하지만 육지에서 캘 수 있는 광물은 점점 줄어들고 구하기도 어려워지고 있습니다. 심해 자원은 이러한 육지의 자원 부족 문제를 해결해 줄 가장 든든한 대안으로 평가받고 있습니다.</p>
+    </div>
+    <div class="status-block">
+      <div class="eyebrow">환경을 생각하는 개발</div>
+      <p><b>자원 확보와 바다 생태계 보호 사이의 고민</b><br>광물이 많다고 해서 마구잡이로 캘 수 있는 것은 아닙니다. 깊은 바다에는 우리가 아직 모르는 다양한 해양 생물들이 살고 있기 때문입니다.</p>
+      <p>현재 세계 여러 나라들은 바다 환경을 파괴하지 않고 안전하게 광물만 채집할 수 있는 친환경적인 기술을 연구하고, 관련 규칙을 만드는 데 힘을 쏟고 있습니다.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand" style="font-size:15px;">해저.자원 <span>— 쉽게 알아보는 심해 이야기</span></div>
+    <div class="sources">
+      본 페이지는 심해 자원의 종류와 분포, 그리고 각국의 탐사 현황에 대한 일반적인 이해를 돕기 위해 작성되었습니다.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ---------------- DEPTH GAUGE ---------------- */
+(function(){
+  const maxDepth = 6000;
+  const gauge = document.getElementById('gaugeEl');
+  const H = gauge.clientHeight || 460;
+  const yFor = d => (d/maxDepth)*H;
+
+  const zones = [
+    {d:0,   label:'바다 표면', sub:'햇빛이 들어오는 곳'},
+    {d:1500,label:'중간 바다', sub:'빛이 닿지 않는 어두운 곳'},
+    {d:4000,label:'깊은 바다 (심해)', sub:'아주 춥고 수압이 높은 곳'},
+  ];
+  zones.forEach(z=>{
+    const el = document.createElement('div');
+    el.className='gauge-zone';
+    el.style.top = yFor(z.d)+'px';
+    el.innerHTML = `<span class="zline"></span><span class="ztext"><b>${z.label}</b>${z.sub}</span>`;
+    gauge.appendChild(el);
+  });
+
+  const deposits = [
+    {d:1500, color:'#e8793c', name:'코발트각', sub:'바다 밑 산등성이'},
+    {d:2500, color:'#e0574a', name:'해저열수광상', sub:'바다 밑 화산 지대'},
+    {d:5000, color:'#c08552', name:'망간단괴', sub:'평평한 심해 평원'},
+  ];
+  deposits.forEach(dp=>{
+    const el = document.createElement('div');
+    el.className='deposit';
+    el.style.top = yFor(dp.d)+'px';
+    el.style.color = dp.color;
+    el.innerHTML = `<span class="dlabel">${dp.name}<small>${dp.sub}</small></span><span class="dot" style="background:${dp.color}"></span>`;
+    gauge.appendChild(el);
+  });
+})();
+
+/* ---------------- MAP DRAWING FUNCTION ---------------- */
+function drawMap(svgId, tooltipId, legendId, categories, dataPoints) {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById(svgId);
+  const tooltip = document.getElementById(tooltipId);
+  const legendEl = document.getElementById(legendId);
+
+  // 대륙 실루엣 그리기
+  const landPaths = [
+    "M120,90 C160,70 220,68 260,85 C290,98 300,120 285,140 C300,160 280,185 250,190 C230,215 195,220 175,200 C150,205 120,190 110,165 C95,150 100,115 120,90 Z",
+    "M230,255 C255,245 280,250 290,275 C305,300 300,335 285,365 C280,390 260,400 248,380 C230,370 222,340 225,310 C215,290 218,265 230,255 Z",
+    "M470,80 C500,68 535,72 555,88 C565,100 555,115 540,118 C545,132 525,140 505,132 C485,140 465,125 468,105 C455,98 460,85 470,80 Z",
+    "M470,150 C510,140 555,148 570,175 C585,205 580,245 560,280 C555,315 530,340 510,325 C495,340 475,320 478,290 C460,265 462,225 470,195 C455,180 460,162 470,150 Z",
+    "M590,60 C650,45 730,50 790,70 C830,80 850,100 835,120 C860,130 855,155 825,165 C830,185 800,200 770,190 C745,210 705,205 685,185 C655,190 625,175 615,150 C595,140 585,120 595,100 C580,90 580,72 590,60 Z",
+    "M790,320 C820,310 855,315 870,335 C880,352 865,370 840,372 C815,380 790,368 785,348 C775,338 780,325 790,320 Z"
+  ];
+
+  landPaths.forEach(d=>{
+    const p = document.createElementNS(svgNS,'path');
+    p.setAttribute('d', d);
+    p.setAttribute('fill', '#122c3d');
+    p.setAttribute('stroke', '#1e4356');
+    p.setAttribute('stroke-width','1');
+    svg.appendChild(p);
+  });
+
+  // 배경 그리드 선
+  const gridGroup = document.createElementNS(svgNS,'g');
+  for(let x=0;x<=1000;x+=100){
+    const l=document.createElementNS(svgNS,'line');
+    l.setAttribute('x1',x);l.setAttribute('y1',0);l.setAttribute('x2',x);l.setAttribute('y2',460);
+    l.setAttribute('stroke','rgba(143,169,181,0.08)');l.setAttribute('stroke-width','1');
+    gridGroup.appendChild(l);
+  }
+  for(let y=0;y<=460;y+=76.6){
+    const l=document.createElementNS(svgNS,'line');
+    l.setAttribute('x1',0);l.setAttribute('y1',y);l.setAttribute('x2',1000);l.setAttribute('y2',y);
+    l.setAttribute('stroke','rgba(143,169,181,0.08)');l.setAttribute('stroke-width','1');
+    gridGroup.appendChild(l);
+  }
+  svg.insertBefore(gridGroup, svg.firstChild);
+
+  // 데이터 포인트 (마커) 표시
+  dataPoints.forEach(r => {
+    const cat = categories[r.cat];
+    const g = document.createElementNS(svgNS,'g');
+    g.setAttribute('class','pin');
+    g.setAttribute('transform', `translate(${r.x},${r.y})`);
+
+    const halo = document.createElementNS(svgNS,'circle');
+    halo.setAttribute('r','14'); halo.setAttribute('fill', cat.color); halo.setAttribute('opacity','0.2');
+    g.appendChild(halo);
+
+    const core = document.createElementNS(svgNS,'circle');
+    core.setAttribute('class','core');
+    core.setAttribute('r','6'); core.setAttribute('fill', cat.color);
+    core.setAttribute('stroke','#050c14'); core.setAttribute('stroke-width','1.5');
+    g.appendChild(core);
+
+    g.addEventListener('mousemove', (e)=>{
+      const rect = svg.parentElement.getBoundingClientRect();
+      tooltip.style.left = (e.clientX - rect.left) + 'px';
+      tooltip.style.top = (e.clientY - rect.top) + 'px';
+      tooltip.style.opacity = '1';
+      tooltip.innerHTML = `<span class="tt-title">${r.name}</span>${r.note}`;
+    });
+    g.addEventListener('mouseleave', ()=>{ tooltip.style.opacity='0'; });
+
+    svg.appendChild(g);
+  });
+
+  // 범례 표시
+  Object.values(categories).forEach(cat => {
+    const item = document.createElement('div');
+    item.className='legend-item';
+    item.innerHTML = `<span class="sw" style="background:${cat.color}"></span>${cat.label}`;
+    legendEl.appendChild(item);
+  });
+}
+
+/* ---------------- INITIALIZE MAP 1 (광물 분포) ---------------- */
+const catMap1 = {
+  nodule: {color:'#c08552', label:'망간단괴가 많은 곳'},
+  sulfide:{color:'#e0574a', label:'해저열수광상이 많은 곳'},
+  crust:  {color:'#e8793c', label:'코발트각이 많은 곳'}
+};
+const dataMap1 = [
+  {x:100, y:180, cat:'nodule', name:'북동태평양 해역', note:'세계에서 가장 많은 망간단괴가 깔려 있는 넓은 심해 평원입니다.'},
+  {x:150, y:300, cat:'nodule', name:'페루 분지', note:'남미 서쪽 깊은 바다로, 다량의 망간단괴가 흩어져 있습니다.'},
+  {x:680, y:280, cat:'nodule', name:'인도양 중앙 분지', note:'인도양 한가운데 위치한 평야로 망간단괴가 널리 퍼져 있습니다.'},
+  {x:380, y:160, cat:'sulfide', name:'대서양 중앙 해령', note:'대서양을 가로지르는 거대한 바다 밑 산맥으로 뜨거운 물이 솟습니다.'},
+  {x:400, y:310, cat:'sulfide', name:'남대서양 해령', note:'마그마 활동이 활발하여 금, 은, 구리 등이 자주 발견됩니다.'},
+  {x:920, y:280, cat:'sulfide', name:'남서태평양 화산 지대', note:'호주와 남태평양 섬들 사이의 화산 지대입니다.'},
+  {x:880, y:180, cat:'crust', name:'서태평양 해산 구역', note:'바다 밑 산(해산)이 많은 지역으로 코발트각이 두껍게 덮여 있습니다.'},
+  {x:940, y:140, cat:'crust', name:'중부태평양 해산 구역', note:'수많은 바다 산등성이에 껍질처럼 코발트각이 붙어 있습니다.'}
+];
+drawMap('svg-map1', 'tooltip-map1', 'legend-map1', catMap1, dataMap1);
+
+/* ---------------- INITIALIZE MAP 2 (국가별 채굴 현황) ---------------- */
+const catMap2 = {
+  fast:   {color:'#e8793c', label:'빠르게 독자 채굴을 추진하는 곳'},
+  ready:  {color:'#6fe7dd', label:'규칙에 따라 탐사 중인 곳 (우리나라 포함)'},
+  local:  {color:'#c08552', label:'자기 나라 주변 바다를 여는 곳'},
+  island: {color:'#8fa9b5', label:'채굴을 적극 돕는 태평양 섬나라'},
+  careful:{color:'#4a5b64', label:'환경 보호를 위해 신중한 곳'}
+};
+const dataMap2 = [
+  {x:195, y:115, cat:'fast', name:'미국', note:'국제 기구를 거치지 않고 정부가 앞장서서 빠르게 채굴을 준비하고 있어요.'},
+  {x:815, y:135, cat:'ready', name:'대한민국', note:'국제해저기구의 승인을 받아 망간단괴 등을 열심히 탐사하고 연구 중입니다.'},
+  {x:700, y:110, cat:'ready', name:'중국', note:'세계에서 가장 많은 탐사 구역을 가지고 적극적으로 활동하고 있어요.'},
+  {x:835, y:145, cat:'ready', name:'일본', note:'오키나와 주변 바다에서 광물을 성공적으로 끌어올리는 실험을 했어요.'},
+  {x:495, y:95,  cat:'ready', name:'프랑스', note:'국제 규칙을 따르며 열수광상과 망간단괴를 탐사하고 있습니다.'},
+  {x:625, y:140, cat:'ready', name:'인도', note:'인도양 한가운데서 다가올 미래 자원을 탐사하고 있습니다.'},
+  {x:530, y:80,  cat:'local', name:'노르웨이', note:'얼마 전, 자기 나라 주변 바다에서 기업들이 탐사할 수 있게 문을 열어줬어요.'},
+  {x:865, y:355, cat:'island', name:'쿡제도', note:'바다 밑 자원 개발을 지지하며 적극적으로 기업들에게 허가를 내주고 있어요.'},
+  {x:855, y:330, cat:'island', name:'나우루', note:'작은 섬나라이지만, 국제 사회에 채굴 규칙을 빨리 만들어달라고 목소리를 내고 있어요.'},
+  {x:510, y:88,  cat:'careful', name:'독일', note:'탐사는 하고 있지만, 바다 생태계가 망가질까봐 아직은 조심해야 한다는 입장이에요.'}
+];
+drawMap('svg-map2', 'tooltip-map2', 'legend-map2', catMap2, dataMap2);
+</script>
+
+</body>
+</html>
